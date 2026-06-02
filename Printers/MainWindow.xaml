@@ -1,0 +1,972 @@
+﻿<Window x:Class="PrinterManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Менеджер принтеров" Height="994" Width="1719" 
+        Background="#1E1E1E">
+
+    <Window.Resources>
+        <!-- Конвертеры -->
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        
+        <!-- Цвета в стиле Visual Studio Dark Theme -->
+        <SolidColorBrush x:Key="VsBackground" Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="VsBackgroundLight" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="VsBackgroundLighter" Color="#3E3E42"/>
+        <SolidColorBrush x:Key="VsBorder" Color="#3F3F46"/>
+        <SolidColorBrush x:Key="VsTextPrimary" Color="#D0D0D0"/>
+        <SolidColorBrush x:Key="VsTextSecondary" Color="#858585"/>
+        <SolidColorBrush x:Key="VsAccent" Color="#007ACC"/>
+        <SolidColorBrush x:Key="VsAccentHover" Color="#0E639C"/>
+        <SolidColorBrush x:Key="VsToolWindowBackground" Color="#252526"/>
+        <SolidColorBrush x:Key="VsContentBackground" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="VsCardBackground" Color="#252526"/>
+        <SolidColorBrush x:Key="VsMenuBackground" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="VsMenuBorder" Color="#3F3F46"/>
+
+        <!-- Новый цвет для прозрачной подсветки -->
+        <SolidColorBrush x:Key="VsHoverOverlay" Color="#33007ACC"/>
+
+        <!-- Стиль для меню -->
+        <Style x:Key="VsMenuStyle" TargetType="Menu">
+            <Setter Property="Background" Value="{StaticResource VsBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource VsBorder}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <!-- Стиль для пунктов верхнего уровня меню -->
+        <Style x:Key="VsTopLevelMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="0"
+                                CornerRadius="2"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  ContentSource="Header"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource VsHoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource VsHoverOverlay}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для подменю (выпадающих пунктов) - ИСПРАВЛЕНО -->
+        <Style x:Key="VsSubMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="{StaticResource VsMenuBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="2"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  ContentSource="Header"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource VsAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource VsAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource VsAccent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource VsTextSecondary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для разделителя -->
+        <Style x:Key="VsSeparatorStyle" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="0,8"/>
+        </Style>
+
+        <!-- Базовый ControlTemplate для кнопок -->
+        <ControlTemplate x:Key="BaseButtonTemplate" TargetType="Button">
+            <Grid>
+                <!-- Фон с прозрачным overlay -->
+                <Border x:Name="BackgroundOverlay"
+                        Background="Transparent"
+                        CornerRadius="2"/>
+
+                <!-- Основной контент -->
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Margin="{TemplateBinding Padding}"/>
+
+                <!-- Border для эффекта наведения -->
+                <Border x:Name="HoverBorder"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="2"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <!-- Прозрачная подсветка фона -->
+                    <Setter TargetName="BackgroundOverlay" 
+                            Property="Background" 
+                            Value="{StaticResource VsHoverOverlay}"/>
+
+                    <!-- Изменение цвета границы -->
+                    <Setter TargetName="HoverBorder" 
+                            Property="BorderBrush" 
+                            Value="{StaticResource VsAccent}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="BackgroundOverlay" 
+                            Property="Background" 
+                            Value="{StaticResource VsAccent}"/>
+                    <Setter TargetName="HoverBorder" 
+                            Property="BorderBrush" 
+                            Value="{StaticResource VsAccent}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Стиль для кнопок в стиле VS -->
+        <Style x:Key="VsButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource VsBorder}"/>
+            <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template" Value="{StaticResource BaseButtonTemplate}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для боковых кнопок -->
+        <Style x:Key="VsSidebarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Фон с прозрачным overlay -->
+                            <Border x:Name="BackgroundOverlay"
+                                    Background="Transparent"
+                                    CornerRadius="2"/>
+
+                            <!-- Основной контент -->
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"/>
+
+                            <!-- Border для эффекта наведения -->
+                            <Border x:Name="HoverBorder"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="1"
+                                    CornerRadius="2"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- Прозрачная подсветка фона -->
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsHoverOverlay}"/>
+
+                                <!-- Изменение цвета границы -->
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccent}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsAccent}"/>
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для карточных кнопок -->
+        <Style x:Key="VsCardButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource VsBorder}"/>
+            <Setter Property="Foreground" Value="{StaticResource VsTextPrimary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Фон с прозрачным overlay -->
+                            <Border x:Name="BackgroundOverlay"
+                                    Background="Transparent"
+                                    CornerRadius="2"/>
+
+                            <!-- Основной контент -->
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"/>
+
+                            <!-- Border для эффекта наведения -->
+                            <Border x:Name="HoverBorder"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="2"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- Прозрачная подсветка фона -->
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsHoverOverlay}"/>
+
+                                <!-- Изменение цвета границы -->
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccent}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsAccent}"/>
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для акцентных кнопок -->
+        <Style x:Key="VsAccentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource VsAccent}"/>
+            <Setter Property="Foreground" Value="{StaticResource VsAccent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Фон с прозрачным overlay -->
+                            <Border x:Name="BackgroundOverlay"
+                                    Background="Transparent"
+                                    CornerRadius="2"/>
+
+                            <!-- Основной контент -->
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"/>
+
+                            <!-- Border для эффекта наведения -->
+                            <Border x:Name="HoverBorder"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="2"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- Прозрачная подсветка фона -->
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsHoverOverlay}"/>
+
+                                <!-- Изменение цвета границы -->
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccentHover}"/>
+                                <Setter Property="Foreground" Value="{StaticResource VsAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="{StaticResource VsAccent}"/>
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="{StaticResource VsAccent}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для кнопки удаления -->
+        <Style x:Key="VsDeleteButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#C42B1C"/>
+            <Setter Property="BorderBrush" Value="#C42B1C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Фон с прозрачным overlay -->
+                            <Border x:Name="BackgroundOverlay"
+                                    Background="#C42B1C"
+                                    CornerRadius="2"/>
+
+                            <!-- Основной контент -->
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"/>
+
+                            <!-- Border для эффекта наведения -->
+                            <Border x:Name="HoverBorder"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="2"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- Более светлая подсветка фона -->
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="#D9534F"/>
+
+                                <!-- Изменение цвета границы -->
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="#D9534F"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BackgroundOverlay" 
+                                        Property="Background" 
+                                        Value="#A71E1A"/>
+                                <Setter TargetName="HoverBorder" 
+                                        Property="BorderBrush" 
+                                        Value="#A71E1A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+    </Window.Resources>
+
+    <Grid Background="{StaticResource VsBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar Area (скрытые кнопки) -->
+        <Button Content="О программе" HorizontalAlignment="Left" Margin="217,10,0,0" VerticalAlignment="Top" Height="30" Width="80" Click="Programm_Click" x:Name="ProgrammBTN2" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource VsButtonStyle}"/>
+        <Button Content="Справка" HorizontalAlignment="Left" Margin="139,10,0,0" VerticalAlignment="Top" Height="31" Width="62" Click="Spravka_Click" x:Name="SpravkaBTN2" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource VsButtonStyle}"/>
+        <Button Content="Добавить устройство" HorizontalAlignment="Left" Margin="10,10,0,0" Grid.Row="2" VerticalAlignment="Top" Height="31" Width="126" Click="DobavitYstr_Click" x:Name="YsrtBTN2" Visibility="Collapsed" Style="{StaticResource VsButtonStyle}"/>
+        <Button Content="Добавить группу" HorizontalAlignment="Left" Margin="150,10,0,0" Grid.Row="2" VerticalAlignment="Top" Height="31" Width="103" Click="DobavitGruppu_Click" x:Name="GruppaBTN2" Visibility="Collapsed" Style="{StaticResource VsButtonStyle}"/>
+        <Button Content="Выход" HorizontalAlignment="Left" Margin="10,10,0,0" Grid.Row="2" VerticalAlignment="Top" Height="31" Width="62" x:Name="ExitBTN2" Visibility="Collapsed" Click="Exit_Click" Style="{StaticResource VsButtonStyle}"/>
+
+        <!-- Меню в стиле VS -->
+        <Menu Grid.Row="0" Style="{StaticResource VsMenuStyle}" Height="28">
+            <MenuItem Header="Файл" Foreground="White" Height="27">
+                <MenuItem Header="Выгрузить список" Style="{StaticResource VsSubMenuItemStyle}" x:Name="UnloadBTN" Click="Unload_Click"/>
+                <MenuItem Header="Загрузить список" Style="{StaticResource VsSubMenuItemStyle}" x:Name="DowlandBTN" Click="Dowland_Click"/>
+                <MenuItem Header="Выход" Style="{StaticResource VsSubMenuItemStyle}" x:Name="ExitBTN" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Добавить" Foreground="White">
+                <MenuItem Header="Добавить устройство" Style="{StaticResource VsSubMenuItemStyle}" Click="DobavitYstr_Click" x:Name="YsrtBTN"/>
+                <MenuItem Header="Добавить группу" Style="{StaticResource VsSubMenuItemStyle}" Click="DobavitGruppu_Click" x:Name="GruppaBTN"/>
+            </MenuItem>
+            <MenuItem Header="Помощь" Foreground="White">
+                <MenuItem Header="О программе" Style="{StaticResource VsSubMenuItemStyle}" Click="Programm_Click" x:Name="ProgrammBTN"/>
+                <MenuItem Header="Справка" Style="{StaticResource VsSubMenuItemStyle}" Click="Spravka_Click" x:Name="SpravkaBTN"/>
+            </MenuItem>
+            <MenuItem Header="Статус" Foreground="White">
+                <MenuItem Header="Проверить статус" Style="{StaticResource VsSubMenuItemStyle}" Click="Status_Click" x:Name="StatusBTN"/>
+            </MenuItem>
+            <MenuItem Header="Запуск" Foreground="White">
+                <MenuItem Header="Запустить в фоновом режиме" Style="{StaticResource VsSubMenuItemStyle}" Click="Fon_Click" x:Name="FoneBTN"/>
+            </MenuItem>
+            <MenuItem Header="Остановка" Foreground="White">
+                <MenuItem Header="Остановить сервис" Style="{StaticResource VsSubMenuItemStyle}" Click="Ostanovka_Click" x:Name="OstanovkaBTN"/>
+            </MenuItem>
+            <MenuItem Header="Установка" Foreground="White">
+                <MenuItem Header="Установить обновление" Style="{StaticResource VsSubMenuItemStyle}" Click="Update_Click" x:Name="UpdateBTN"/>
+            </MenuItem>
+            <MenuItem Header="Телеграмм" Foreground="White" x:Name="ConnectTg">
+                <MenuItem Header="Подключить телеграмм" Style="{StaticResource VsSubMenuItemStyle}" Click="Click_Button_Connect_Tg"/>
+                <MenuItem Header="Управление ботом" Style="{StaticResource VsSubMenuItemStyle}" x:Name="ManageTgBot" Click="ManageTgBot_Click"/>
+            </MenuItem>
+            <MenuItem Header="Настройки" Foreground="White" x:Name="Option">
+                <MenuItem Header="Настроить" Style="{StaticResource VsSubMenuItemStyle}" Click="Click_Button_Options"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="2" Margin="0,1,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation Pane в стиле VS Tool Window -->
+            <Border Grid.Column="0" 
+                    Background="{StaticResource VsToolWindowBackground}"
+                    BorderBrush="{StaticResource VsBorder}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Быстрый доступ -->
+                    <StackPanel Grid.Row="0" Margin="10,15,10,5">
+                        <TextBlock Text="Быстрый доступ"  
+                                   FontWeight="SemiBold" 
+                                   FontSize="12" 
+                                   Foreground="{StaticResource VsTextSecondary}"
+                                   Margin="0,0,0,8"/>
+
+                        <Button Content="Обновить всё"  
+                                Style="{StaticResource VsSidebarButtonStyle}"
+                                Foreground="White"
+                                Click="Button_Click_Obnova" 
+                                x:Name="UpdateAllButton" 
+                                FontWeight="Normal">
+                            <Button.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform/>
+                                    <SkewTransform/>
+                                    <RotateTransform/>
+                                    <TranslateTransform X="0"/>
+                                </TransformGroup>
+                            </Button.RenderTransform>
+                        </Button>
+                        <Button Content="Изменить" 
+                                Foreground="White"
+                                Style="{StaticResource VsSidebarButtonStyle}"
+                                x:Name="EditButton" 
+                                Click="EditButton_Click" 
+                                FontWeight="Normal"/>
+                        <Button Content="Фильтр" 
+                                Style="{StaticResource VsSidebarButtonStyle}"
+                                Foreground="White"
+                                x:Name="FilterButton" 
+                                Click="Click_Filtr" 
+                                Height="32" 
+                                FontWeight="Normal"/>
+
+                    </StackPanel>
+                    <!-- Каталог и группы -->
+                    <StackPanel Grid.Row="1" Margin="10,10,10,77">
+                        <Button x:Name="CheckKatalog" 
+                                Click="CheckKatalog_Click" 
+                                Foreground="White"
+                                Style="{StaticResource VsSidebarButtonStyle}" 
+                                Margin="0,0,0,5" 
+                                FontWeight="SemiBold" 
+                                FontSize="11">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="KatalogText" 
+                                           Text="Каталог"  
+                                           FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel x:Name="KatalodButton" 
+                                    Visibility="Collapsed" 
+                                    Margin="15,5,5,10">
+                            <Button Content="1 список" 
+                                    Style="{StaticResource VsSidebarButtonStyle}"
+                                    Click="FirstCatalog_Click" 
+                                    Height="28"/>
+                            <Button Content="2 список" 
+                                    Style="{StaticResource VsSidebarButtonStyle}"
+                                    Click="SecondCatalog_Click" 
+                                    Height="28"/>
+                            <Button Content="Все принтеры" 
+                                    Style="{StaticResource VsSidebarButtonStyle}"
+                                    Click="ShowAllPrinters_Click" 
+                                    Height="28"/>
+
+                            <!-- Разделитель -->
+                            <Border Style="{StaticResource VsSeparatorStyle}"/>
+                            <TextBlock Text="Группы принтеров:" 
+                                       FontWeight="SemiBold" 
+                                       FontSize="11" 
+                                       Margin="0,0,0,5" 
+                                       Foreground="{StaticResource VsTextSecondary}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Splitter -->
+            <GridSplitter Grid.Column="1" 
+                         Width="3" 
+                         HorizontalAlignment="Center" 
+                         Background="{StaticResource VsBorder}" 
+                         ShowsPreview="True"/>
+
+            <!-- Content Area -->
+            <Border Grid.Column="2" 
+                    Background="{StaticResource VsContentBackground}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" 
+                              VerticalScrollBarVisibility="Auto"
+                              x:Name="PrintersScrollViewer"
+                              Background="{StaticResource VsContentBackground}">
+                    <ItemsControl x:Name="printersItemsControl" Margin="20"  HorizontalAlignment="Stretch" RenderTransformOrigin="0.494,0.496">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Left"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Карточка принтера в стиле VS -->
+                                <Border BorderBrush="{StaticResource VsBorder}" 
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="8,8,8,8" 
+        Background="{Binding PrinterStatus, Converter={StaticResource StatusToBackgroundConverter}}"
+        Padding="13" 
+        Width="300" 
+        Height="300"
+        HorizontalAlignment="Left">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <!-- Цветные тонеры -->
+                                            <RowDefinition Height="Auto"/>
+                                            <!-- Пустая строка для отступа (опционально) -->
+                                            <RowDefinition Height="Auto"/>
+                                            <!-- Бункер -->
+                                            <RowDefinition Height="Auto"/>
+                                            <!-- Состояние -->
+                                            <RowDefinition Height="*"/>
+                                            <!-- Растягивающаяся строка -->
+                                            <RowDefinition Height="Auto"/>
+                                            <!-- Кнопки -->
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Заголовок карточки -->
+                                        <TextBlock Grid.Row="0" 
+                                                   Grid.ColumnSpan="2" 
+                                                   Text="{Binding Name}" 
+                                                   FontWeight="SemiBold" 
+                                                   FontSize="14" 
+                                                   Margin="0,0,0,8"
+                                                   Foreground="White"/>
+
+                                        <!-- Данные принтера -->
+                                        <TextBlock Grid.Row="1" 
+                                                   Grid.Column="0" 
+                                                   Text="IP:" 
+                                                   FontWeight="Normal" 
+                                                   Margin="0,0,5,4" 
+                                                   Foreground="White" 
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Row="1" 
+                                                   Grid.Column="1" 
+                                                   Text="{Binding IpAddress}" 
+                                                   Margin="0,0,0,4" 
+                                                   FontSize="12"
+                                                   Foreground="White"/>
+
+                                        <TextBlock Grid.Row="2" 
+                                                   Grid.Column="0" 
+                                                   Text="Модель:" 
+                                                   FontWeight="Normal" 
+                                                   Margin="0,0,5,4" 
+                                                   Foreground="White" 
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Row="2" 
+                                                   Grid.Column="1" 
+                                                   Text="{Binding Model}" 
+                                                   Margin="0,0,0,4" 
+                                                   TextWrapping="Wrap" 
+                                                   FontSize="12"
+                                                   Foreground="White"/>
+
+                                        <TextBlock Grid.Row="3" 
+                                                   Grid.Column="0" 
+                                                   Text="Статус:" 
+                                                   FontWeight="Normal" 
+                                                   Margin="0,0,5,4" 
+                                                   Foreground="White" 
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Row="3" 
+                                                   Grid.Column="1" 
+                                                   Text="{Binding PrinterStatus}" 
+                                                   Margin="0,0,0,4" 
+                                                   FontSize="12"
+                                                   Foreground="White"/>
+
+                                        <!-- Прогресс-бары для тонеров -->
+                                        <TextBlock Grid.Row="4" 
+                                                   Grid.ColumnSpan="2" 
+                                                   Text="Уровень тонеров:" 
+                                                   FontWeight="SemiBold" 
+                                                   Margin="0,8,0,6" 
+                                                   FontSize="11" 
+                                                   Foreground="White"/>
+
+                                        <!-- Чёрный тонер -->
+                                        <StackPanel Grid.Row="5" 
+                                                    Grid.ColumnSpan="2" 
+                                                    Orientation="Vertical" 
+                                                    Margin="0,0,0,4">
+                                            <TextBlock Text="Чёрный" 
+                                                       FontSize="11" 
+                                                       Margin="0,0,0,2" 
+                                                       Foreground="White"/>
+                                            <Grid>
+                                                <ProgressBar Value="{Binding BlackToner}" 
+                                                            Maximum="100" 
+                                                            Height="12" 
+                                                            Background="#3E3E42"
+                                                            BorderThickness="1"
+                                                            BorderBrush="{StaticResource VsBorder}">
+                                                    <ProgressBar.Style>
+                                                        <Style TargetType="ProgressBar">
+                                                            <Setter Property="Foreground" Value="Black"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="Value" Value="0">
+                                                                    <Setter Property="Foreground" Value="#3E3E42"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ProgressBar.Style>
+                                                </ProgressBar>
+                                                <TextBlock Text="{Binding BlackToner, StringFormat={}{0}%}" 
+                                                           HorizontalAlignment="Left" 
+                                                           FontSize="9" 
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center" 
+                                                           Foreground="White"
+                                                           Margin="45,-27,0,2"/>
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- Цветные тонеры -->
+                                        <StackPanel Grid.Row="6" 
+                                                    Grid.ColumnSpan="2" 
+                                                    Orientation="Horizontal" 
+                                                    Margin="0,4,0,8" 
+                                                    HorizontalAlignment="Center">
+                                            <!-- Голубой -->
+                                            <StackPanel Orientation="Vertical" 
+                                                        Margin="2,0,8,0" 
+                                                        Width="60" 
+                                                        Visibility="{Binding ShowCyanToner, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock Text="Голубой" 
+                                                           FontSize="9" 
+                                                           
+                                                           Margin="-5,0,0,0"
+                                                           Foreground="White"/>
+                                                <Grid Margin="-24,2,10,0">
+                                                    <ProgressBar Value="{Binding CyanToner}" 
+                                                                Maximum="100" 
+                                                                Height="10"
+                                                                Background="#3E3E42" 
+                                                                BorderThickness="1" 
+                                                                BorderBrush="{StaticResource VsBorder}">
+                                                        <ProgressBar.Style>
+                                                            <Style TargetType="ProgressBar">
+                                                                <Setter Property="Foreground" Value="#00B0F0"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="Value" Value="-7">
+                                                                        <Setter Property="Foreground" Value="#3E3E42"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ProgressBar.Style>
+                                                    </ProgressBar>
+                                                    <TextBlock Text="{Binding CyanToner, StringFormat={}{0}%}" 
+                                                               HorizontalAlignment="Center" 
+                                                               FontSize="8" 
+                                                               FontWeight="Bold" 
+                                                               VerticalAlignment="Center" 
+                                                               Foreground="White"/>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <!-- Пурпурный -->
+                                            <StackPanel Orientation="Vertical" 
+                                                        Margin="2,0,8,0" 
+                                                        Width="60" 
+                                                        Visibility="{Binding ShowMagentaToner, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock Text="Пурпурный" 
+                                                           FontSize="9" 
+                                                           HorizontalAlignment="Center" 
+                                                           Foreground="White"/>
+                                                <Grid Margin="-14,2,-14,0">
+                                                    <ProgressBar Value="{Binding MagentaToner}" 
+                                                                Maximum="100" 
+                                                                Height="10"
+                                                                Background="#3E3E42" 
+                                                                BorderThickness="1" 
+                                                                BorderBrush="{StaticResource VsBorder}">
+                                                        <ProgressBar.Style>
+                                                            <Style TargetType="ProgressBar">
+                                                                <Setter Property="Foreground" Value="#FF00FF"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="Value" Value="0">
+                                                                        <Setter Property="Foreground" Value="#3E3E42"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ProgressBar.Style>
+                                                    </ProgressBar>
+                                                    <TextBlock Text="{Binding MagentaToner, StringFormat={}{0}%}" 
+                                                               HorizontalAlignment="Center" 
+                                                               FontSize="8" 
+                                                               FontWeight="Bold" 
+                                                               VerticalAlignment="Center" 
+                                                               Foreground="White"/>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <!-- Жёлтый -->
+                                            <StackPanel Orientation="Vertical" 
+                                                        Margin="2,0,0,0" 
+                                                        Width="60" 
+                                                        Visibility="{Binding ShowYellowToner, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock Text="Жёлтый" 
+                                                           FontSize="9" 
+                                                           Margin="26,0,0,0"
+                                                           Foreground="White"/>
+                                                <Grid Margin="10,2,-24,0">
+                                                    <ProgressBar Value="{Binding YellowToner}" 
+                                                                Maximum="100" 
+                                                                Height="10"
+                                                                Background="#3E3E42" 
+                                                                BorderThickness="1" 
+                                                                BorderBrush="{StaticResource VsBorder}">
+                                                        <ProgressBar.Style>
+                                                            <Style TargetType="ProgressBar">
+                                                                <Setter Property="Foreground" Value="#FFFF00"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="Value" Value="0">
+                                                                        <Setter Property="Foreground" Value="#3E3E42"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ProgressBar.Style>
+                                                    </ProgressBar>
+                                                    <TextBlock Text="{Binding YellowToner, StringFormat={}{0}%}" 
+                                                               HorizontalAlignment="Center" 
+                                                               FontSize="8" 
+                                                               FontWeight="Bold" 
+                                                               VerticalAlignment="Center" 
+                                                               Foreground="White"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Бункер - строка 8 -->
+                                        <TextBlock Grid.Row="8" 
+           Grid.Column="0" 
+           Text="Бункер:" 
+           FontWeight="Normal" 
+           Margin="0,0,5,4" 
+           Foreground="{StaticResource VsTextSecondary}" 
+           FontSize="11"/>
+
+                                        <!-- Прогресс бар бункера - строка 8 -->
+                                        <StackPanel Grid.Row="8" 
+                                    Grid.ColumnSpan="2" 
+            Orientation="Vertical" 
+            Margin="45,0,0,8">
+                                            <Grid>
+                                                <ProgressBar Value="{Binding WasteTonerLevel}" 
+                     Maximum="100" 
+                     Height="14"
+                     Background="#3E3E42" 
+                     BorderThickness="1" 
+                     BorderBrush="{StaticResource VsBorder}"
+                     Foreground="#795548"/>
+                                                <TextBlock Text="{Binding WasteTonerLevel, StringFormat={}{0}%}" 
+                   HorizontalAlignment="Right" 
+                   FontSize="9" 
+                   FontWeight="Bold"
+                   VerticalAlignment="Center" 
+                   Foreground="White"
+                   Margin="0,0,5,0"/>
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- Состояние - строка 9 -->
+                                        <TextBlock Grid.Row="9" 
+           Grid.Column="0" 
+           Text="Состояние:" 
+           FontWeight="Normal" 
+           Margin="0,0,5,4" 
+           Foreground="White" 
+           FontSize="12"/>
+
+                                        <!-- Значение состояния  -->
+                                        <TextBlock Grid.Row="9" 
+           Grid.Column="1" 
+           Text="{Binding PrinterStatus}" 
+           Margin="0,0,0,4" 
+           FontSize="12"
+           Foreground="White"/>
+
+                                        <!-- Кнопки действий - строка 10  -->
+                                        <StackPanel Grid.Row="10" 
+            Grid.ColumnSpan="2" 
+            Orientation="Horizontal" 
+            HorizontalAlignment="Center" 
+            Margin="0,8,0,0">
+                                            <Button Content="Обновить" 
+            Tag="{Binding IpAddress}" 
+            Click="CheckPrinter_Click" 
+            Style="{StaticResource VsCardButtonStyle}"
+            Width="70"/>
+                                            <Button Content="Подробнее" 
+            Tag="{Binding IpAddress}" 
+            Click="ShowDetails_Click" 
+            Style="{StaticResource VsAccentButtonStyle}"
+            Width="74" 
+            Margin="16,0"/>
+                                            <Button Content="Удалить" 
+            Tag="{Binding IpAddress}" 
+            Click="DeletePrinter_Click" 
+            Style="{StaticResource VsDeleteButtonStyle}"
+            Width="70" 
+            Margin="4,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Status Bar в стиле VS -->
+        <Border Grid.Row="3" 
+                Background="{StaticResource VsToolWindowBackground}"
+                BorderBrush="{StaticResource VsBorder}" 
+                BorderThickness="0,1,0,0" 
+                Height="24">
+            <TextBlock x:Name="tbStatus" 
+                       VerticalAlignment="Center" 
+                       Margin="10,0" 
+                       FontSize="11" 
+                       Foreground="{StaticResource VsTextSecondary}"/>
+        </Border>
+
+        <!-- Скрытые элементы для меню -->
+        <Border Grid.Row="1" Grid.Column="2" 
+                Background="{StaticResource VsMenuBackground}"
+                BorderBrush="{StaticResource VsMenuBorder}"
+                BorderThickness="1" 
+                Width="150" 
+                Margin="5,32,0,0" 
+                HorizontalAlignment="Left" 
+                VerticalAlignment="Top" 
+                Visibility="Collapsed" 
+                Panel.ZIndex="1000">
+            <StackPanel/>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="2" 
+                Background="{StaticResource VsMenuBackground}"
+                BorderBrush="{StaticResource VsMenuBorder}"
+                BorderThickness="1" 
+                Width="150" 
+                Margin="170,32,0,0" 
+                HorizontalAlignment="Left" 
+                VerticalAlignment="Top" 
+                Visibility="Collapsed" 
+                Panel.ZIndex="1000">
+            <StackPanel/>
+        </Border>
+    </Grid>
+</Window>

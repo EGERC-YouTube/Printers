@@ -1,0 +1,52 @@
+﻿<Window x:Class="PrinterManager.EditPrinterWindow" Background="#252526"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование принтера" Height="250" Width="400"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="10,5,10,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="10,10,10,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="10,0,10,10"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="80"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Название принтера:" Foreground="White" />
+        <TextBox Grid.Row="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Background="#252526" Foreground="White"/>
+
+        <TextBlock Grid.Row="2" Text="IP-адрес:" Foreground="White"/>
+        <TextBox Grid.Row="3" Text="{Binding IpAddress, UpdateSourceTrigger=PropertyChanged}" Background="#252526" Foreground="White"/>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Сохранить" Click="SaveButton_Click" 
+                    Background="#252526" Foreground="Green" BorderBrush="Green" FontWeight="Bold"/>
+            <Button Content="Отмена" Click="CancelButton_Click" 
+                    Background="#252526" Foreground="Red" BorderBrush="Red" FontWeight="Bold"/>
+        </StackPanel>
+    </Grid>
+</Window>

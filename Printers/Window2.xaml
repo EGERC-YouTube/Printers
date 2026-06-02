@@ -1,0 +1,32 @@
+﻿<Window x:Class="Printers.Window2" Background="#252526"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Printers"
+        mc:Ignorable="d"
+        Title="Добавление принтера" Height="294" Width="388"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="15,10,10,7">
+        <TextBlock HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" 
+                   Text="Добавление нового принтера" VerticalAlignment="Top" Foreground="White"
+                   Width="325" Height="44" FontSize="22" FontWeight="Bold"/>
+
+        <TextBlock HorizontalAlignment="Left" Margin="19,59,0,0" TextWrapping="Wrap" Foreground="White"
+                   Text="IP:" VerticalAlignment="Top" Width="33" FontWeight="Bold" FontSize="18" Height="25"/>
+        <TextBox HorizontalAlignment="Center" Margin="0,89,0,0" TextWrapping="Wrap" Background="#424242" Foreground="White"
+                 VerticalAlignment="Top" Width="325" FontSize="20"
+                 x:Name="txtIpAddress" ToolTip="Введите IP адрес принтера" Height="30"/>
+
+        <TextBlock HorizontalAlignment="Left" Margin="19,124,0,0" TextWrapping="Wrap" Foreground="White"
+                   Text="Community:" VerticalAlignment="Top" FontWeight="Bold" Height="24" Width="108" FontSize="18"/>
+        <TextBox HorizontalAlignment="Center" Margin="0,153,0,0" TextWrapping="Wrap" Background="#424242" Foreground="White"
+                 Text="public" VerticalAlignment="Top" Width="325" FontSize="20"
+                 x:Name="txtCommunity" ToolTip="Community string для SNMP" Height="30"/>
+
+        <Button Content="Добавить" HorizontalAlignment="Center" Margin="0,195,0,0" 
+                VerticalAlignment="Top" Height="37" Width="163" 
+                x:Name="btnAddPrinter" Click="BtnAddPrinter_Click"
+                Background="#252526" FontWeight="Bold" BorderBrush="#FF5F8BB5" Foreground="#FF5F8BB5"/>
+    </Grid>
+</Window>

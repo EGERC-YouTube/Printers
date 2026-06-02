@@ -1,0 +1,33 @@
+﻿<Window x:Class="PrinterManager.GroupsWindow"
+        Background="#1E1E1E"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Группы принтеров" Height="400" Width="700"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+
+        </Grid.RowDefinitions>
+
+        <ListView x:Name="lvGroups" Background="#2D2D30">
+            <ListView.View>
+                <GridView >
+
+                    <GridViewColumn  Header="Название группы" Width="200" 
+                                  DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="Количество принтеров" Width="120"
+                                  DisplayMemberBinding="{Binding PrinterCount}"/>
+                    <GridViewColumn Header="Принтеры" Width="350"
+                                  DisplayMemberBinding="{Binding PrintersString}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Закрыть" Background="#1E1E1E" Click="BtnClose_Click" Foreground="White" BorderBrush="White" FontWeight="Bold"
+                    Width="102" Height="28" Margin="10,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,72 @@
+﻿<Window x:Class="PrinterManager.AddGroupWindow" Background="#252526"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добавить новую группу принтеров" Height="500" Width="600"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Название группы -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Название группы:" Foreground="White"
+                   Margin="0,0,10,10" VerticalAlignment="Center" FontWeight="Bold"/>
+        <TextBox x:Name="txtGroupName" Grid.Row="0" Background="#252526" Foreground="White"
+                 Margin="113,3,17,13" FontSize="14"
+                 TextChanged="TxtGroupName_TextChanged" Grid.ColumnSpan="2"/>
+
+        <!-- Доступные принтеры -->
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Доступные принтеры:" Foreground="White"
+                   Margin="0,0,10,10" VerticalAlignment="Center" FontWeight="Bold"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="Выберите принтеры для добавления в группу:" Foreground="White"
+                   Margin="0,0,0,10" VerticalAlignment="Center" />
+
+        <!-- Список доступных принтеров -->
+        <ListView x:Name="lvAvailablePrinters" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Background="White"
+                  Margin="0,0,0,10" Height="250">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Выбрать" Width="50">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected}" 
+                                          Checked="CheckBox_Checked"
+                                          Foreground="White"
+                                          Unchecked="CheckBox_Unchecked"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Имя" Width="150" DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="IP адрес" Width="120" DisplayMemberBinding="{Binding IpAddress}"/>
+                    <GridViewColumn Header="Модель" Width="150" DisplayMemberBinding="{Binding Model}"/>
+                    <GridViewColumn Header="Статус" Width="100" DisplayMemberBinding="{Binding PrinterStatus}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- Выбранные принтеры -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Выбранные принтеры:" Foreground="White"
+                   Margin="0,0,10,5" VerticalAlignment="Center" FontWeight="Bold"/>
+        <TextBlock x:Name="txtSelectedCount" Grid.Row="3" Grid.Column="1" Foreground="White"
+                   Text="Принтеров не выбрано" Margin="0,0,0,5" 
+                   VerticalAlignment="Center" />
+
+        <!-- Кнопки управления -->
+        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button x:Name="btnOK" Content="Создать группу" Click="BtnOK_Click" 
+                    Width="137" Height="34" Margin="0,0,10,0" IsDefault="True" BorderBrush="#FF5F8BB5"
+                    Background="#252526" Foreground="#FF5F8BB5"/>
+            <Button x:Name="btnCancel" Content="Отмена" Click="BtnCancel_Click" 
+                    Width="85" Height="32" IsCancel="True" Background="#252526" Foreground="White" BorderBrush="White"/>
+        </StackPanel>
+    </Grid>
+</Window>
